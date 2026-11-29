@@ -1,2 +1,25 @@
 # txn-audit-sql
-SQL views that flag duplicate, large, night-time and burst transactions
+
+SQL views that flag unusual bank transactions for manual review.
+
+| View | What it flags |
+| --- | --- |
+| `v_possible_duplicates` | same account, amount and reference within 5 minutes |
+| `v_large_amounts` | amounts over 3x the account average, or 10,000 and above |
+| `v_night_activity` | online or ATM transactions between 00:00 and 05:00 |
+| `v_bursts` | 5 or more transactions by one account in one hour |
+
+## Try it
+
+Needs the `sqlite3` command line tool.
+
+```
+./run_demo.sh
+```
+
+The script loads the small dataset in `sample_data.sql` and prints each view.
+The thresholds are examples. Real limits depend on the product and customer
+segment.
+
+The date functions are SQLite specific. For Oracle, replace `julianday`
+differences with date subtraction and `strftime` with `TO_CHAR`.

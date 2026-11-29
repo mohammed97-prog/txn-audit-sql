@@ -1,0 +1,44 @@
+-- Suspicious transaction checks. Written to run on SQLite and, with small
+-- date-function changes, on Oracle or PostgreSQL.
+
+-- 1. Possible duplicates: same account, amount and reference within 5 minutes
+CREATE VIEW v_possible_duplicates AS
+SELECT a.txn_id, b.txn_id AS duplicate_of, a.account_id, a.amount, a.reference
+FROM transactions a
+JOIN transactions b
+  ON a.account_id = b.account_id
+ AND a.amount = b.amount
+ AND a.reference = b.reference
+ AND a.txn_id > b.txn_id
+ AND (julianday(a.txn_time) - julianday(b.txn_time)) * 1440 <= 5;
+
+-- 2. Large amounts: more than 3x the average absolute amount of the account
+CREATE VIEW v_large_amounts AS
+SELECT t.txn_id, t.account_id, t.amount
+FROM transactions t
+JOIN (
+  SELECT account_id, AVG(ABS(amount)) AS avg_amt
+  FROM transactions
+  GROUP BY account_id
+) s ON s.account_id = t.account_id
+WHERE ABS(t.amount) > 3 * s.avg_amt
+  AND (SELECT COUNT(*) FROM transactions x WHERE x.account_id = t.account_id) > 1
+UNION
+SELECT txn_id, account_id, amount FROM transactions WHERE ABS(amount) >= 10000;
+
+-- 3. Night activity: online or ATM transactions between 00:00 and 05:00
+CREATE VIEW v_night_activity AS
+SELECT txn_id, account_id, txn_time, amount, channel
+FROM transactions
+WHERE channel IN ('ONLINE', 'ATM')
+  AND CAST(strftime('%H', txn_time) AS INTEGER) < 5;
+
+-- 4. Burst activity: 5 or more transactions by one account within one hour
+CREATE VIEW v_bursts AS
+SELECT account_id,
+       strftime('%Y-%m-%d %H', txn_time) AS hour_bucket,
+       COUNT(*) AS txn_count,
+       SUM(amount) AS total_amount
+FROM transactions
+GROUP BY account_id, hour_bucket
+HAVING COUNT(*) >= 5;
