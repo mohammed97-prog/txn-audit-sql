@@ -5,7 +5,7 @@ rm -f demo.db
 sqlite3 demo.db < schema.sql
 sqlite3 demo.db < sample_data.sql
 sqlite3 demo.db < audit_queries.sql
-for v in v_possible_duplicates v_large_amounts v_night_activity v_bursts; do
+for v in v_possible_duplicates v_large_amounts v_night_activity v_bursts v_round_amounts; do
   echo "== $v"
   sqlite3 -header -column demo.db "SELECT * FROM $v;"
 done
