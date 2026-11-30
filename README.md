@@ -8,6 +8,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_large_amounts` | amounts over 3x the account average, or 10,000 and above |
 | `v_night_activity` | online or ATM transactions between 00:00 and 05:00 |
 | `v_bursts` | 5 or more transactions by one account in one hour |
+| `v_round_amounts` | exact multiples of 1,000 at 10,000 or above |
 
 ## Try it
 
