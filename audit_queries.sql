@@ -42,3 +42,11 @@ SELECT account_id,
 FROM transactions
 GROUP BY account_id, hour_bucket
 HAVING COUNT(*) >= 5;
+
+-- 5. Round amounts: exact multiples of 1000 at 10000 or above, a common
+-- pattern in splitting or layering
+CREATE VIEW v_round_amounts AS
+SELECT txn_id, account_id, txn_time, amount, channel
+FROM transactions
+WHERE ABS(amount) >= 10000
+  AND ABS(amount) % 1000 = 0;
