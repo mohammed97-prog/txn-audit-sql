@@ -50,3 +50,18 @@ SELECT txn_id, account_id, txn_time, amount, channel
 FROM transactions
 WHERE ABS(amount) >= 10000
   AND ABS(amount) % 1000 = 0;
+
+-- 6. Structuring: three or more cash or branch deposits below the 10000
+-- reporting threshold by one account on the same day, adding up to 10000
+-- or more
+CREATE VIEW v_structuring AS
+SELECT account_id,
+       substr(txn_time, 1, 10) AS txn_date,
+       COUNT(*) AS deposit_count,
+       SUM(amount) AS total_amount
+FROM transactions
+WHERE channel IN ('BRANCH', 'ATM')
+  AND amount BETWEEN 1000 AND 9999.99
+GROUP BY account_id, txn_date
+HAVING COUNT(*) >= 3
+   AND SUM(amount) >= 10000;
