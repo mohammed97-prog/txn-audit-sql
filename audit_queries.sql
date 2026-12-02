@@ -65,3 +65,14 @@ WHERE channel IN ('BRANCH', 'ATM')
 GROUP BY account_id, txn_date
 HAVING COUNT(*) >= 3
    AND SUM(amount) >= 10000;
+
+-- 7. Daily totals per account: money in, money out and count. Not an alert
+-- by itself, it is the base for reviewing a flagged account day by day.
+CREATE VIEW v_daily_totals AS
+SELECT account_id,
+       substr(txn_time, 1, 10) AS txn_date,
+       COUNT(*) AS txn_count,
+       SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS total_in,
+       SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END) AS total_out
+FROM transactions
+GROUP BY account_id, txn_date;
