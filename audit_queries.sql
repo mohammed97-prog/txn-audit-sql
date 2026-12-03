@@ -76,3 +76,16 @@ SELECT account_id,
        SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END) AS total_out
 FROM transactions
 GROUP BY account_id, txn_date;
+
+-- 8. Quick reversals: an amount followed by the same amount with the opposite
+-- sign on the same account within 60 minutes. Often a mistake, sometimes
+-- a way to move value through an account.
+CREATE VIEW v_quick_reversals AS
+SELECT b.txn_id AS first_txn, a.txn_id AS reversing_txn, a.account_id,
+       b.amount AS first_amount, a.amount AS reversing_amount, a.txn_time
+FROM transactions a
+JOIN transactions b
+  ON a.account_id = b.account_id
+ AND a.amount = -b.amount
+ AND a.txn_id > b.txn_id
+ AND (julianday(a.txn_time) - julianday(b.txn_time)) * 1440 BETWEEN 0 AND 60;
