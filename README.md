@@ -9,6 +9,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_night_activity` | online or ATM transactions between 00:00 and 05:00 |
 | `v_bursts` | 5 or more transactions by one account in one hour |
 | `v_round_amounts` | exact multiples of 1,000 at 10,000 or above |
+| `v_quick_reversals` | same amount with the opposite sign on one account within 60 minutes |
 | `v_daily_totals` | not a flag: money in, money out and count per account per day, for reviewing a flagged account |
 | `v_structuring` | 3 or more cash or branch deposits under 10,000 by one account in a day, totalling 10,000 or more |
 
