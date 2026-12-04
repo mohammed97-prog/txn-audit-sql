@@ -89,3 +89,17 @@ JOIN transactions b
  AND a.amount = -b.amount
  AND a.txn_id > b.txn_id
  AND (julianday(a.txn_time) - julianday(b.txn_time)) * 1440 BETWEEN 0 AND 60;
+
+-- 9. Dormant accounts: no transaction in the last 90 days, measured from the
+-- latest transaction in the table. Dormancy drives reactivation campaigns and
+-- the fee rules on inactive accounts.
+CREATE VIEW v_dormant_accounts AS
+SELECT account_id,
+       MAX(txn_time) AS last_txn,
+       COUNT(*) AS txn_count,
+       CAST(julianday((SELECT MAX(txn_time) FROM transactions))
+            - julianday(MAX(txn_time)) AS INTEGER) AS days_since_last
+FROM transactions
+GROUP BY account_id
+HAVING julianday((SELECT MAX(txn_time) FROM transactions))
+       - julianday(MAX(txn_time)) >= 90;
