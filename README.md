@@ -12,6 +12,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_quick_reversals` | same amount with the opposite sign on one account within 60 minutes |
 | `v_daily_totals` | not a flag: money in, money out and count per account per day, for reviewing a flagged account |
 | `v_structuring` | 3 or more cash or branch deposits under 10,000 by one account in a day, totalling 10,000 or more |
+| `v_dormant_accounts` | no transaction in the last 90 days, counted from the latest transaction in the table |
 
 ## Try it
 
