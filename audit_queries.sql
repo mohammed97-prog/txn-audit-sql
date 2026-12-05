@@ -103,3 +103,18 @@ FROM transactions
 GROUP BY account_id
 HAVING julianday((SELECT MAX(txn_time) FROM transactions))
        - julianday(MAX(txn_time)) >= 90;
+
+-- 10. Pass-through accounts: money in and out of the same account on one day,
+-- with at least 90% of what came in leaving again, on 5000 or more. A trading
+-- or payroll account does this every day, so the row is a prompt to look at
+-- the customer, not a finding by itself.
+CREATE VIEW v_pass_through AS
+SELECT account_id,
+       txn_date,
+       txn_count,
+       total_in,
+       total_out,
+       ROUND(total_out / total_in, 2) AS out_in_ratio
+FROM v_daily_totals
+WHERE total_in >= 5000
+  AND total_out >= 0.9 * total_in;
