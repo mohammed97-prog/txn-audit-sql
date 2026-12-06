@@ -14,6 +14,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_structuring` | 3 or more cash or branch deposits under 10,000 by one account in a day, totalling 10,000 or more |
 | `v_dormant_accounts` | no transaction in the last 90 days, counted from the latest transaction in the table |
 | `v_pass_through` | 5,000 or more in and out of one account on the same day, with at least 90% of it leaving again |
+| `v_velocity_spike` | 4 or more transactions on a day at 3x the account's own average daily count |
 
 ## Try it
 
