@@ -118,3 +118,20 @@ SELECT account_id,
 FROM v_daily_totals
 WHERE total_in >= 5000
   AND total_out >= 0.9 * total_in;
+
+-- 11. Velocity spike: a day with 4 or more transactions on an account that
+-- normally sees far fewer, at least 3x its own average daily count. Account
+-- takeover and card testing both show up as a sudden run of small movements.
+CREATE VIEW v_velocity_spike AS
+SELECT d.account_id,
+       d.txn_date,
+       d.txn_count,
+       ROUND(a.avg_daily_count, 2) AS avg_daily_count
+FROM v_daily_totals d
+JOIN (
+  SELECT account_id, AVG(txn_count) AS avg_daily_count
+  FROM v_daily_totals
+  GROUP BY account_id
+) a ON a.account_id = d.account_id
+WHERE d.txn_count >= 4
+  AND d.txn_count >= 3 * a.avg_daily_count;
