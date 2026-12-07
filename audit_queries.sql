@@ -135,3 +135,31 @@ JOIN (
 ) a ON a.account_id = d.account_id
 WHERE d.txn_count >= 4
   AND d.txn_count >= 3 * a.avg_daily_count;
+
+-- 12. Dormant account reactivated: 5,000 or more moving on an account that
+-- had no transaction for 90 days before it. A reactivated account that suddenly
+-- carries a large amount is worth a call to the customer, because dormant
+-- accounts are the ones most often taken over and used as a way in.
+CREATE VIEW v_dormant_reactivated AS
+WITH ordered AS (
+  SELECT txn_id,
+         account_id,
+         txn_time,
+         amount,
+         channel,
+         LAG(txn_time) OVER (
+           PARTITION BY account_id ORDER BY txn_time, txn_id
+         ) AS prev_time
+  FROM transactions
+)
+SELECT account_id,
+       txn_time,
+       amount,
+       channel,
+       prev_time,
+       CAST(julianday(txn_time) - julianday(prev_time) AS INTEGER)
+         AS days_since_previous
+FROM ordered
+WHERE prev_time IS NOT NULL
+  AND julianday(txn_time) - julianday(prev_time) >= 90
+  AND amount >= 5000;
