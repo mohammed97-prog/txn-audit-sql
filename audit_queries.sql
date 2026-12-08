@@ -163,3 +163,19 @@ FROM ordered
 WHERE prev_time IS NOT NULL
   AND julianday(txn_time) - julianday(prev_time) >= 90
   AND amount >= 5000;
+
+-- 13. Reference reused across accounts: the same reference on transactions in
+-- more than one account. A reference should identify one instruction, so the
+-- same one on two accounts usually means a posting was duplicated or a
+-- reference was copied during a migration.
+CREATE VIEW v_reference_reuse AS
+SELECT reference,
+       COUNT(DISTINCT account_id) AS accounts,
+       COUNT(*)                   AS txn_count,
+       MIN(txn_time)              AS first_seen,
+       MAX(txn_time)              AS last_seen
+FROM transactions
+WHERE reference IS NOT NULL
+  AND TRIM(reference) <> ''
+GROUP BY reference
+HAVING COUNT(DISTINCT account_id) > 1;
