@@ -179,3 +179,24 @@ WHERE reference IS NOT NULL
   AND TRIM(reference) <> ''
 GROUP BY reference
 HAVING COUNT(DISTINCT account_id) > 1;
+
+-- 14. A large first transaction: the account's very first transaction is
+-- 5,000 or more. A new account that opens with a large amount, rather than
+-- building up to it, is one of the patterns a review looks at first, and the
+-- account average checks cannot see it because there is no history yet.
+CREATE VIEW v_new_account_large_first AS
+WITH ranked AS (
+  SELECT txn_id,
+         account_id,
+         txn_time,
+         amount,
+         channel,
+         ROW_NUMBER() OVER (
+           PARTITION BY account_id ORDER BY txn_time, txn_id
+         ) AS seq
+  FROM transactions
+)
+SELECT txn_id, account_id, txn_time, amount, channel
+FROM ranked
+WHERE seq = 1
+  AND ABS(amount) >= 5000;
