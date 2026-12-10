@@ -18,6 +18,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_dormant_reactivated` | 5,000 or more moving on an account that had no transaction for 90 days before it |
 | `v_reference_reuse` | the same reference on transactions in more than one account |
 | `v_new_account_large_first` | an account whose first transaction is 5,000 or more |
+| `v_weekend_large_cash` | 5,000 or more through a branch or an ATM on a Saturday or Sunday |
 
 ## Try it
 
