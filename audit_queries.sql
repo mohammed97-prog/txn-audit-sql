@@ -200,3 +200,14 @@ SELECT txn_id, account_id, txn_time, amount, channel
 FROM ranked
 WHERE seq = 1
   AND ABS(amount) >= 5000;
+
+-- 15. Large cash on a weekend: 5,000 or more through a branch or an ATM on a
+-- Saturday or a Sunday. A branch that is shut cannot have taken a counter
+-- deposit, so a weekend branch entry is either a mis-dated posting or an
+-- entry made outside the branch's own rules.
+CREATE VIEW v_weekend_large_cash AS
+SELECT txn_id, account_id, txn_time, amount, channel
+FROM transactions
+WHERE channel IN ('BRANCH', 'ATM')
+  AND ABS(amount) >= 5000
+  AND strftime('%w', txn_time) IN ('0', '6');
