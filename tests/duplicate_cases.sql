@@ -1,0 +1,18 @@
+-- Four identical transactions: two carry no reference, two share one.
+INSERT INTO transactions VALUES
+ (1, 900, '2026-11-20 10:00:00', 5000.0, 'BRANCH', NULL),
+ (2, 900, '2026-11-20 10:01:00', 5000.0, 'BRANCH', NULL),
+ (3, 900, '2026-11-20 10:02:00', 5000.0, 'BRANCH', 'R9001'),
+ (4, 900, '2026-11-20 10:03:00', 5000.0, 'BRANCH', 'R9001');
+-- Same money and time on two channels: different transactions.
+INSERT INTO transactions VALUES
+ (5, 901, '2026-11-20 11:00:00', 7000.0, 'ONLINE', NULL),
+ (6, 901, '2026-11-20 11:01:00', 7000.0, 'BRANCH', NULL);
+-- Same everything ten minutes apart: different transactions.
+INSERT INTO transactions VALUES
+ (7, 902, '2026-11-20 12:00:00', 9000.0, 'BRANCH', NULL),
+ (8, 902, '2026-11-20 12:10:00', 9000.0, 'BRANCH', NULL);
+-- One reference present, one absent: the reference disagrees, so not a pair.
+INSERT INTO transactions VALUES
+ (9, 903, '2026-11-20 13:00:00', 1000.0, 'BRANCH', NULL),
+ (10, 903, '2026-11-20 13:01:00', 1000.0, 'BRANCH', 'R9002');
