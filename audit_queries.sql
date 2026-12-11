@@ -2,15 +2,24 @@
 -- date-function changes, on Oracle or PostgreSQL.
 
 -- 1. Possible duplicates: same account, amount and reference within 5 minutes
+-- Two rows are a possible duplicate when they hit the same account for the
+-- same amount on the same channel within five minutes, and either carry the
+-- same reference or both carry none. An empty reference cannot identify a
+-- transaction, so it is never compared as if it could; those rows are matched
+-- on the account, amount, channel and time instead of being dropped.
 CREATE VIEW v_possible_duplicates AS
-SELECT a.txn_id, b.txn_id AS duplicate_of, a.account_id, a.amount, a.reference
+SELECT a.txn_id, b.txn_id AS duplicate_of, a.account_id, a.amount,
+       a.channel, a.reference
 FROM transactions a
 JOIN transactions b
   ON a.account_id = b.account_id
  AND a.amount = b.amount
- AND a.reference = b.reference
+ AND a.channel = b.channel
  AND a.txn_id > b.txn_id
- AND (julianday(a.txn_time) - julianday(b.txn_time)) * 1440 <= 5;
+ AND (julianday(a.txn_time) - julianday(b.txn_time)) * 1440 <= 5
+ AND ((a.reference IS NOT NULL AND b.reference IS NOT NULL
+       AND a.reference = b.reference)
+   OR (a.reference IS NULL AND b.reference IS NULL));
 
 -- 2. Large amounts: more than 3x the average absolute amount of the account
 CREATE VIEW v_large_amounts AS
