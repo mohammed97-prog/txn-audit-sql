@@ -4,7 +4,7 @@ SQL views that flag unusual bank transactions for manual review.
 
 | View | What it flags |
 | --- | --- |
-| `v_possible_duplicates` | same account, amount and reference within 5 minutes |
+| `v_possible_duplicates` | same account, amount and channel within 5 minutes, with the same reference or with no reference on either row |
 | `v_large_amounts` | amounts over 3x the account average, or 10,000 and above |
 | `v_night_activity` | online or ATM transactions between 00:00 and 05:00 |
 | `v_bursts` | 5 or more transactions by one account in one hour |
@@ -26,9 +26,21 @@ Needs the `sqlite3` command line tool.
 
 ```
 ./run_demo.sh
+./run_tests.sh
 ```
 
-The script loads the small dataset in `sample_data.sql` and prints each view.
+`run_demo.sh` loads the small dataset in `sample_data.sql` and prints each
+view. `run_tests.sh` builds a throwaway database from `tests/duplicate_cases.sql`
+and checks that `v_possible_duplicates` flags exactly the pairs it should.
+
+## How duplicates are matched
+
+An empty reference cannot identify a transaction, so it is never compared as
+if it could: two rows with no reference are not the same document just because
+both are blank. Instead, rows with no reference are matched on the account, the
+amount, the channel and the five minute window, and are flagged only when all
+of those agree. A pair where one row has a reference and the other does not is
+not flagged, because the references disagree.
 The thresholds are examples. Real limits depend on the product and customer
 segment.
 
