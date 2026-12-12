@@ -37,7 +37,3 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (35, 114, '2026-11-21 09:15:00',  2500.00, 'ONLINE', 'R2000'),
  (36, 115, '2026-11-21 09:16:00',  2500.00, 'ONLINE', 'R2000');
--- An account that ends the day below zero: 1,200 in, then 3,500 out.
-INSERT INTO transactions VALUES
- (37, 116, '2026-11-17 10:00:00',  1200.00, 'BRANCH', 'R1034'),
- (38, 116, '2026-11-17 15:20:00', -3500.00, 'ATM',    'R1035');
