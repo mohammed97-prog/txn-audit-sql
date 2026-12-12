@@ -19,6 +19,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_reference_reuse` | the same reference on transactions in more than one account |
 | `v_new_account_large_first` | an account whose first transaction is 5,000 or more |
 | `v_weekend_large_cash` | 5,000 or more through a branch or an ATM on a Saturday or Sunday |
+| `v_overdrawn_accounts` | accounts whose balance ends a day below zero, from the running balance of their own transactions |
 
 ## Try it
 
@@ -30,8 +31,11 @@ Needs the `sqlite3` command line tool.
 ```
 
 `run_demo.sh` loads the small dataset in `sample_data.sql` and prints each
-view. `run_tests.sh` builds a throwaway database from `tests/duplicate_cases.sql`
-and checks that `v_possible_duplicates` flags exactly the pairs it should.
+view. `run_tests.sh` builds a throwaway database from the cases under `tests/`
+and checks that `v_possible_duplicates` flags exactly the pairs it should, and
+that `v_overdrawn_accounts` lists the day an account ends overdrawn while
+leaving alone one that stays in credit and one that dips and is covered again
+the same day.
 
 ## How duplicates are matched
 
