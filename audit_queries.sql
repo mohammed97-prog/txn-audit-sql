@@ -220,38 +220,3 @@ FROM transactions
 WHERE channel IN ('BRANCH', 'ATM')
   AND ABS(amount) >= 5000
   AND strftime('%w', txn_time) IN ('0', '6');
-
--- Accounts whose balance ends a day below zero. The running balance is built
--- from the transactions themselves, so it shows the movement through the
--- account rather than the balance on the core banking record. A day that dips
--- below zero and comes back up by the last transaction is not listed, because
--- nothing was owed at the end of it.
-CREATE VIEW v_overdrawn_accounts AS
-WITH running AS (
-  SELECT account_id,
-         txn_id,
-         txn_time,
-         date(txn_time) AS txn_date,
-         SUM(amount) OVER (
-           PARTITION BY account_id
-           ORDER BY txn_time, txn_id
-           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-         ) AS running_balance
-    FROM transactions
-),
-closing AS (
-  SELECT account_id, txn_date, running_balance, last_of_day
-    FROM (
-      SELECT account_id, txn_date, running_balance,
-             ROW_NUMBER() OVER (
-               PARTITION BY account_id, txn_date
-               ORDER BY txn_time DESC, txn_id DESC
-             ) AS last_of_day
-        FROM running
-    )
-)
-SELECT account_id, txn_date, running_balance AS closing_balance
-  FROM closing
- WHERE last_of_day = 1
-   AND running_balance < 0
- ORDER BY txn_date, account_id;
