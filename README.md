@@ -19,6 +19,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_reference_reuse` | the same reference on transactions in more than one account |
 | `v_new_account_large_first` | an account whose first transaction is 5,000 or more |
 | `v_weekend_large_cash` | 5,000 or more through a branch or an ATM on a Saturday or Sunday |
+| `v_account_summary` | not a flag: per account, the count, first and last date, money in, money out and the net movement, for reviewing an account another view flagged |
 
 ## Try it
 
@@ -31,7 +32,8 @@ Needs the `sqlite3` command line tool.
 
 `run_demo.sh` loads the small dataset in `sample_data.sql` and prints each
 view. `run_tests.sh` builds a throwaway database from `tests/duplicate_cases.sql`
-and checks that `v_possible_duplicates` flags exactly the pairs it should.
+and checks that `v_possible_duplicates` flags exactly the pairs it should, and
+that `v_account_summary` totals an account the way the rows say it should.
 
 ## How duplicates are matched
 
