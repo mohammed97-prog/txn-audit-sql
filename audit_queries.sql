@@ -220,3 +220,18 @@ FROM transactions
 WHERE channel IN ('BRANCH', 'ATM')
   AND ABS(amount) >= 5000
   AND strftime('%w', txn_time) IN ('0', '6');
+
+-- One line per account: how many transactions, the first and last date, money
+-- in, money out and the net movement. Not a flag itself, but the first thing a
+-- reviewer opens when one account shows up in three other views.
+CREATE VIEW v_account_summary AS
+SELECT account_id,
+       COUNT(*) AS txn_count,
+       MIN(txn_time) AS first_txn,
+       MAX(txn_time) AS last_txn,
+       SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS money_in,
+       SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END) AS money_out,
+       SUM(amount) AS net
+  FROM transactions
+ GROUP BY account_id
+ ORDER BY account_id;
