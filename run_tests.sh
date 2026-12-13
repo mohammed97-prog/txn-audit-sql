@@ -19,3 +19,17 @@ else
   rm -f tests/test.db
   exit 1
 fi
+
+got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_count || '|' || net FROM v_account_summary WHERE account_id = 900;")
+want=$(printf '900|4|20000.0')
+if [ "$got" = "$want" ]; then
+  echo "account summary ok: $(echo "$got" | tr '\n' ' ')"
+else
+  echo "account summary FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+rm -f tests/test.db
