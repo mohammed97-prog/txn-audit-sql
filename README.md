@@ -20,6 +20,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_new_account_large_first` | an account whose first transaction is 5,000 or more |
 | `v_weekend_large_cash` | 5,000 or more through a branch or an ATM on a Saturday or Sunday |
 | `v_account_summary` | not a flag: per account, the count, first and last date, money in, money out and the net movement, for reviewing an account another view flagged |
+| `v_channel_mix` | not a flag: per account and channel, the count, money in, money out and the net, so an account's behaviour by channel can be read before trusting a single flag |
 
 ## Try it
 
