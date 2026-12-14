@@ -32,4 +32,30 @@ else
   rm -f tests/test.db
   exit 1
 fi
+got=$(sqlite3 tests/test.db \
+  "SELECT channel || '|' || txn_count || '|' || money_in || '|' || net FROM v_channel_mix WHERE account_id = 900;")
+want=$(printf 'BRANCH|4|20000.0|20000.0')
+if [ "$got" = "$want" ]; then
+  echo "channel mix ok: $got"
+else
+  echo "channel mix FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
+  "SELECT COUNT(*) || '|' || GROUP_CONCAT(channel) FROM v_channel_mix WHERE account_id = 901;")
+want=$(printf '2|BRANCH,ONLINE')
+if [ "$got" = "$want" ]; then
+  echo "channel mix splits by channel ok: $got"
+else
+  echo "channel mix split FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
