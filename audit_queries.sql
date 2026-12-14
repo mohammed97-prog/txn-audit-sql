@@ -235,3 +235,17 @@ SELECT account_id,
   FROM transactions
  GROUP BY account_id
  ORDER BY account_id;
+
+-- Where the money moves: per account and channel, how many transactions, how
+-- much came in, how much went out and the net. A summary, not a flag, for
+-- reading an account's behaviour by channel before trusting a single view
+CREATE VIEW v_channel_mix AS
+SELECT account_id,
+       channel,
+       COUNT(*) AS txn_count,
+       SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) AS money_in,
+       SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END) AS money_out,
+       SUM(amount) AS net
+  FROM transactions
+ GROUP BY account_id, channel
+ ORDER BY account_id, channel;
