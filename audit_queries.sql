@@ -249,3 +249,18 @@ SELECT account_id,
   FROM transactions
  GROUP BY account_id, channel
  ORDER BY account_id, channel;
+
+-- Cash and counter work with no reference on it: a branch or ATM transaction
+-- that carries no reference cannot be traced back to a receipt or a slip, so
+-- the row is flagged for the branch to supply one. Online and POS rows are
+-- left out, they carry their own reference from the network
+CREATE VIEW v_missing_reference AS
+SELECT txn_id,
+       account_id,
+       txn_time,
+       amount,
+       channel
+  FROM transactions
+ WHERE channel IN ('ATM', 'BRANCH')
+   AND (reference IS NULL OR TRIM(reference) = '')
+ ORDER BY account_id, txn_time;
