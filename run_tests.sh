@@ -58,4 +58,29 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db "SELECT COUNT(*) FROM v_missing_reference;")
+want=$(printf '6')
+if [ "$got" = "$want" ]; then
+  echo "missing reference ok: $got rows"
+else
+  echo "missing reference FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
+  "SELECT COUNT(*) FROM v_missing_reference WHERE channel = 'ONLINE';")
+want=$(printf '0')
+if [ "$got" = "$want" ]; then
+  echo "online rows left out of missing reference ok"
+else
+  echo "missing reference channel filter FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
