@@ -83,4 +83,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_count || '|' || cash_count || '|' || cash_percent FROM v_cash_heavy_account;")
+want=$(printf '900|4|4|100.0')
+if [ "$got" = "$want" ]; then
+  echo "cash heavy ok: $got"
+else
+  echo "cash heavy FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
