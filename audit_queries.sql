@@ -264,3 +264,22 @@ SELECT txn_id,
  WHERE channel IN ('ATM', 'BRANCH')
    AND (reference IS NULL OR TRIM(reference) = '')
  ORDER BY account_id, txn_time;
+
+-- Accounts that work almost entirely in cash or over the counter: at least
+-- three transactions, and four fifths of them at an ATM or a branch. A salary
+-- account suddenly behaving like this is worth a look; a trader's account
+-- behaving like this is normal, which is why it is a summary to read next to
+-- the account, not a verdict
+CREATE VIEW v_cash_heavy_account AS
+SELECT account_id,
+       COUNT(*) AS txn_count,
+       SUM(CASE WHEN channel IN ('ATM', 'BRANCH') THEN 1 ELSE 0 END) AS cash_count,
+       ROUND(100.0 * SUM(CASE WHEN channel IN ('ATM', 'BRANCH') THEN 1 ELSE 0 END)
+             / COUNT(*), 1) AS cash_percent,
+       SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END) AS money_out
+  FROM transactions
+ GROUP BY account_id
+HAVING COUNT(*) >= 3
+   AND SUM(CASE WHEN channel IN ('ATM', 'BRANCH') THEN 1 ELSE 0 END) * 10
+       >= COUNT(*) * 8
+ ORDER BY cash_percent DESC, account_id;
