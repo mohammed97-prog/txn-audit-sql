@@ -96,4 +96,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT txn_id || '|' || account_id FROM v_branch_night_cash;")
+want=$(printf '11|904')
+if [ "$got" = "$want" ]; then
+  echo "branch night cash ok: $got"
+else
+  echo "branch night cash FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
