@@ -23,6 +23,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_channel_mix` | not a flag: per account and channel, the count, money in, money out and the net, so an account's behaviour by channel can be read before trusting a single flag |
 | `v_missing_reference` | a branch or ATM transaction with no reference on it, so it cannot be traced back to a receipt or a slip. Online and POS rows are left out, they carry the reference from the network |
 | `v_cash_heavy_account` | not a flag: accounts with at least three transactions where four fifths or more are at an ATM or a branch, with the count, the percentage and the money out, for reading an account's behaviour rather than judging it |
+| `v_branch_night_cash` | a branch transaction outside branch hours, between 22:00 and 05:59, which is either the wrong channel keyed on the row or something to explain. ATM and online rows are left out |
 
 ## Try it
 
