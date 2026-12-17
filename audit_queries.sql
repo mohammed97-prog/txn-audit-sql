@@ -283,3 +283,19 @@ HAVING COUNT(*) >= 3
    AND SUM(CASE WHEN channel IN ('ATM', 'BRANCH') THEN 1 ELSE 0 END) * 10
        >= COUNT(*) * 8
  ORDER BY cash_percent DESC, account_id;
+
+-- Counter transactions outside branch hours: a branch is closed at night, so
+-- a BRANCH transaction between 22:00 and 05:59 is either a posting keyed with
+-- the wrong channel or something to explain. ATM and online rows are left out,
+-- they are meant to work at night
+CREATE VIEW v_branch_night_cash AS
+SELECT txn_id,
+       account_id,
+       txn_time,
+       amount,
+       reference
+  FROM transactions
+ WHERE channel = 'BRANCH'
+   AND (CAST(substr(txn_time, 12, 2) AS INTEGER) >= 22
+        OR CAST(substr(txn_time, 12, 2) AS INTEGER) < 6)
+ ORDER BY txn_time, txn_id;
