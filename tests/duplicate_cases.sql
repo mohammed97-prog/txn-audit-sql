@@ -16,3 +16,7 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (9, 903, '2026-11-20 13:00:00', 1000.0, 'BRANCH', NULL),
  (10, 903, '2026-11-20 13:01:00', 1000.0, 'BRANCH', 'R9002');
+-- A branch posting keyed at night: a branch is closed then, so the row is
+-- either the wrong channel or something to explain.
+INSERT INTO transactions VALUES
+ (11, 904, '2026-11-21 23:40:00', 2500.0, 'BRANCH', 'R9100');
