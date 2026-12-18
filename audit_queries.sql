@@ -299,3 +299,37 @@ SELECT txn_id,
    AND (CAST(substr(txn_time, 12, 2) AS INTEGER) >= 22
         OR CAST(substr(txn_time, 12, 2) AS INTEGER) < 6)
  ORDER BY txn_time, txn_id;
+
+-- Days where an account moved far more than it usually does: the day's net
+-- movement is at least three times the account's average daily movement, and
+-- the day itself moves 5,000 or more. The average is taken over the days the
+-- account was actually used, so a quiet account with one busy day stands out
+-- rather than being averaged into nothing
+CREATE VIEW v_daily_net_swing AS
+SELECT d.account_id,
+       d.txn_day,
+       d.txn_count,
+       d.net,
+       ROUND(a.avg_abs_net, 2) AS account_avg_abs_net
+  FROM (
+    SELECT account_id,
+           substr(txn_time, 1, 10) AS txn_day,
+           COUNT(*) AS txn_count,
+           SUM(amount) AS net
+      FROM transactions
+     GROUP BY account_id, substr(txn_time, 1, 10)
+  ) d
+  JOIN (
+    SELECT account_id, AVG(ABS(net)) AS avg_abs_net
+      FROM (
+        SELECT account_id,
+               substr(txn_time, 1, 10) AS txn_day,
+               SUM(amount) AS net
+          FROM transactions
+         GROUP BY account_id, substr(txn_time, 1, 10)
+      )
+     GROUP BY account_id
+  ) a ON a.account_id = d.account_id
+ WHERE ABS(d.net) >= 5000
+   AND ABS(d.net) >= 3 * a.avg_abs_net
+ ORDER BY ABS(d.net) DESC, d.account_id, d.txn_day;
