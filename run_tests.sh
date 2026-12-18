@@ -109,4 +109,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_day || '|' || net || '|' || account_avg_abs_net FROM v_daily_net_swing;")
+want=$(printf '905|2026-11-06|20000.0|3416.67')
+if [ "$got" = "$want" ]; then
+  echo "daily net swing ok: $got"
+else
+  echo "daily net swing FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
