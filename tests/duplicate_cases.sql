@@ -20,3 +20,11 @@ INSERT INTO transactions VALUES
 -- either the wrong channel or something to explain.
 INSERT INTO transactions VALUES
  (11, 904, '2026-11-21 23:40:00', 2500.0, 'BRANCH', 'R9100');
+-- A quiet account with one very busy day: five days of 100 and one of 20,000.
+INSERT INTO transactions VALUES
+ (12, 905, '2026-11-01 10:00:00',    100.0, 'POS',    'R9201'),
+ (13, 905, '2026-11-02 10:00:00',    100.0, 'POS',    'R9202'),
+ (14, 905, '2026-11-03 10:00:00',    100.0, 'POS',    'R9203'),
+ (15, 905, '2026-11-04 10:00:00',    100.0, 'POS',    'R9204'),
+ (16, 905, '2026-11-05 10:00:00',    100.0, 'POS',    'R9205'),
+ (17, 905, '2026-11-06 10:00:00',  20000.0, 'ONLINE', 'R9206');
