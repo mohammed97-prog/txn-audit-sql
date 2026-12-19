@@ -122,4 +122,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_day || '|' || amount FROM v_cash_split_channels;")
+want=$(printf '906|2026-11-22|3000.0')
+if [ "$got" = "$want" ]; then
+  echo "cash split channels ok: $got"
+else
+  echo "cash split channels FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
