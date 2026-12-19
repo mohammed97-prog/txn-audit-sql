@@ -28,3 +28,7 @@ INSERT INTO transactions VALUES
  (15, 905, '2026-11-04 10:00:00',    100.0, 'POS',    'R9204'),
  (16, 905, '2026-11-05 10:00:00',    100.0, 'POS',    'R9205'),
  (17, 905, '2026-11-06 10:00:00',  20000.0, 'ONLINE', 'R9206');
+-- The same amount through an ATM and over the counter on one day.
+INSERT INTO transactions VALUES
+ (18, 906, '2026-11-22 09:30:00', 3000.0, 'ATM',    'R9301'),
+ (19, 906, '2026-11-22 15:10:00', 3000.0, 'BRANCH', 'R9302');
