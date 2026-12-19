@@ -333,3 +333,28 @@ SELECT d.account_id,
  WHERE ABS(d.net) >= 5000
    AND ABS(d.net) >= 3 * a.avg_abs_net
  ORDER BY ABS(d.net) DESC, d.account_id, d.txn_day;
+
+-- The same amount through an ATM and over the counter on one day: cash split
+-- across two channels is either a customer working around a limit or a
+-- posting keyed twice, and the row is worth reading either way. POS and
+-- online are left out, they are not cash
+CREATE VIEW v_cash_split_channels AS
+SELECT a.account_id,
+       a.txn_day,
+       a.amount,
+       a.txn_time AS atm_time,
+       b.txn_time AS branch_time
+  FROM (
+    SELECT account_id, substr(txn_time, 1, 10) AS txn_day, amount, txn_time
+      FROM transactions
+     WHERE channel = 'ATM'
+  ) a
+  JOIN (
+    SELECT account_id, substr(txn_time, 1, 10) AS txn_day, amount, txn_time
+      FROM transactions
+     WHERE channel = 'BRANCH'
+  ) b
+    ON b.account_id = a.account_id
+   AND b.txn_day = a.txn_day
+   AND b.amount = a.amount
+ ORDER BY a.account_id, a.txn_day, a.amount;
