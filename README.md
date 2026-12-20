@@ -26,6 +26,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_branch_night_cash` | a branch transaction outside branch hours, between 22:00 and 05:59, which is either the wrong channel keyed on the row or something to explain. ATM and online rows are left out |
 | `v_daily_net_swing` | an account-day that moved 5,000 or more and at least three times the account's average daily movement, counted over the days the account was used, with the day's net and that average |
 | `v_cash_split_channels` | the same amount through an ATM and over the counter on the same day for one account, which is either a customer working around a limit or a posting keyed twice |
+| `v_same_amount_across_accounts` | the same amount of 1,000 or more at two or more accounts on one day, with how many accounts and which, which can be one payment split across accounts or money moving through several hands at once |
 
 ## Try it
 
