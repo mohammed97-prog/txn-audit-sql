@@ -32,3 +32,7 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (18, 906, '2026-11-22 09:30:00', 3000.0, 'ATM',    'R9301'),
  (19, 906, '2026-11-22 15:10:00', 3000.0, 'BRANCH', 'R9302');
+-- The same amount at two different accounts on one day.
+INSERT INTO transactions VALUES
+ (20, 907, '2026-11-23 10:00:00', 1500.0, 'ONLINE', 'R9401'),
+ (21, 908, '2026-11-23 10:05:00', 1500.0, 'ONLINE', 'R9402');
