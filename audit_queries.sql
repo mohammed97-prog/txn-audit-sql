@@ -358,3 +358,18 @@ SELECT a.account_id,
    AND b.txn_day = a.txn_day
    AND b.amount = a.amount
  ORDER BY a.account_id, a.txn_day, a.amount;
+
+-- The same amount at two or more accounts on one day, at 1,000 or above: a
+-- round figure repeated across accounts on the same day is worth reading,
+-- because it can be one payment split across accounts, or money moving
+-- through several hands at once
+CREATE VIEW v_same_amount_across_accounts AS
+SELECT substr(txn_time, 1, 10) AS txn_day,
+       amount,
+       COUNT(DISTINCT account_id) AS account_count,
+       GROUP_CONCAT(DISTINCT account_id) AS accounts
+  FROM transactions
+ GROUP BY substr(txn_time, 1, 10), amount
+HAVING COUNT(DISTINCT account_id) >= 2
+   AND ABS(amount) >= 1000
+ ORDER BY account_count DESC, ABS(amount) DESC, txn_day;
