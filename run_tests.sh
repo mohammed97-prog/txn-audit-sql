@@ -135,4 +135,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT txn_day || '|' || amount || '|' || account_count FROM v_same_amount_across_accounts;")
+want=$(printf '2026-11-23|1500.0|2')
+if [ "$got" = "$want" ]; then
+  echo "same amount across accounts ok: $got"
+else
+  echo "same amount across accounts FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
