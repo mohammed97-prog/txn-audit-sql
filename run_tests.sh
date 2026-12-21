@@ -136,6 +136,19 @@ else
 fi
 
 got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_day || '|' || amount || '|' || postings || '|' || references_used FROM v_same_day_same_amount;")
+want=$(printf '906|2026-11-22|3000.0|2|2')
+if [ "$got" = "$want" ]; then
+  echo "same day same amount ok: $got"
+else
+  echo "same day same amount FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
   "SELECT txn_day || '|' || amount || '|' || account_count FROM v_same_amount_across_accounts;")
 want=$(printf '2026-11-23|1500.0|2')
 if [ "$got" = "$want" ]; then
