@@ -373,3 +373,23 @@ SELECT substr(txn_time, 1, 10) AS txn_day,
 HAVING COUNT(DISTINCT account_id) >= 2
    AND ABS(amount) >= 1000
  ORDER BY account_count DESC, ABS(amount) DESC, txn_day;
+
+-- 24. The same amount moving on one account more than once on the same day
+-- under different references. The duplicate check catches a posting that
+-- repeated its reference; this one catches the same figure posted twice as two
+-- separate payments, which a customer then disputes.
+CREATE VIEW v_same_day_same_amount AS
+SELECT account_id,
+       substr(txn_time, 1, 10) AS txn_day,
+       amount,
+       COUNT(*)                   AS postings,
+       COUNT(DISTINCT reference)  AS references_used,
+       MIN(txn_time)              AS first_time,
+       MAX(txn_time)              AS last_time,
+       GROUP_CONCAT(txn_id)       AS txn_ids
+FROM transactions
+WHERE amount <> 0
+GROUP BY account_id, substr(txn_time, 1, 10), amount
+HAVING COUNT(*) > 1
+   AND COUNT(DISTINCT reference) > 1
+ORDER BY account_id, txn_day;
