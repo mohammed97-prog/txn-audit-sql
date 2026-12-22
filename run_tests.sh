@@ -136,6 +136,19 @@ else
 fi
 
 got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_day || '|' || quiet_days || '|' || postings || '|' || net FROM v_dormant_then_split;")
+want=$(printf '909|2026-11-25|177|3|600.0')
+if [ "$got" = "$want" ]; then
+  echo "dormant then split ok: $got"
+else
+  echo "dormant then split FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
   "SELECT account_id || '|' || txn_day || '|' || amount || '|' || postings || '|' || references_used FROM v_same_day_same_amount;")
 want=$(printf '906|2026-11-22|3000.0|2|2')
 if [ "$got" = "$want" ]; then
