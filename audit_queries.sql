@@ -393,3 +393,43 @@ GROUP BY account_id, substr(txn_time, 1, 10), amount
 HAVING COUNT(*) > 1
    AND COUNT(DISTINCT reference) > 1
 ORDER BY account_id, txn_day;
+
+-- 25. An account that sat still for 90 days or more and then moved three or
+-- more times in one day. The dormant and reactivated view catches one large
+-- posting waking an account; this catches a quiet account coming back to life
+-- with a burst, which is how a bought or borrowed account is usually used.
+CREATE VIEW v_dormant_then_split AS
+WITH marked AS (
+  SELECT txn_id,
+         account_id,
+         txn_time,
+         amount,
+         LAG(txn_time) OVER (PARTITION BY account_id ORDER BY txn_time) AS previous_time
+  FROM transactions
+),
+revived AS (
+  SELECT account_id,
+         substr(txn_time, 1, 10) AS txn_day,
+         CAST(julianday(txn_time) - julianday(previous_time) AS INTEGER) AS quiet_days
+  FROM marked
+  WHERE previous_time IS NOT NULL
+    AND julianday(txn_time) - julianday(previous_time) >= 90
+),
+day_totals AS (
+  SELECT account_id,
+         substr(txn_time, 1, 10) AS txn_day,
+         COUNT(*)   AS postings,
+         SUM(amount) AS net
+  FROM transactions
+  GROUP BY account_id, substr(txn_time, 1, 10)
+)
+SELECT r.account_id,
+       r.txn_day,
+       r.quiet_days,
+       d.postings,
+       d.net
+FROM revived r
+JOIN day_totals d
+  ON d.account_id = r.account_id AND d.txn_day = r.txn_day
+WHERE d.postings >= 3
+ORDER BY r.account_id, r.txn_day;
