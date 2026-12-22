@@ -26,6 +26,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_branch_night_cash` | a branch transaction outside branch hours, between 22:00 and 05:59, which is either the wrong channel keyed on the row or something to explain. ATM and online rows are left out |
 | `v_daily_net_swing` | an account-day that moved 5,000 or more and at least three times the account's average daily movement, counted over the days the account was used, with the day's net and that average |
 | `v_cash_split_channels` | the same amount through an ATM and over the counter on the same day for one account, which is either a customer working around a limit or a posting keyed twice |
+| `v_dormant_then_split` | an account quiet for 90 days or more that then moved three or more times in one day, with the quiet days, the count and the day's net. The dormant and reactivated view catches one large posting waking an account; this catches a burst, which is how a bought or borrowed account is usually used |
 | `v_same_day_same_amount` | the same amount on one account more than once in a day under different references: the duplicate check catches a posting that repeated its reference, this one catches the same figure posted twice as two separate payments, which the customer then disputes |
 | `v_same_amount_across_accounts` | the same amount of 1,000 or more at two or more accounts on one day, with how many accounts and which, which can be one payment split across accounts or money moving through several hands at once |
 
