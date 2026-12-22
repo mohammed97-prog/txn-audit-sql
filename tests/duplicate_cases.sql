@@ -36,3 +36,9 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (20, 907, '2026-11-23 10:00:00', 1500.0, 'ONLINE', 'R9401'),
  (21, 908, '2026-11-23 10:05:00', 1500.0, 'ONLINE', 'R9402');
+-- An account that sat still for months and then moved three times in one day.
+INSERT INTO transactions VALUES
+ (22, 909, '2026-06-01 10:00:00',  400.0, 'ATM',    'R9501'),
+ (23, 909, '2026-11-25 10:00:00',  100.0, 'POS',    'R9502'),
+ (24, 909, '2026-11-25 11:00:00',  200.0, 'POS',    'R9503'),
+ (25, 909, '2026-11-25 15:00:00',  300.0, 'ONLINE', 'R9504');
