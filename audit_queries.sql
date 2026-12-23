@@ -433,3 +433,24 @@ JOIN day_totals d
   ON d.account_id = r.account_id AND d.txn_day = r.txn_day
 WHERE d.postings >= 3
 ORDER BY r.account_id, r.txn_day;
+
+-- 26. A large amount that came straight back out with the opposite sign
+-- within a day. The quick reversal check looks at an hour, which is where a
+-- mistyped posting is corrected; this looks at a day, which is where a payment
+-- is recalled, a salary pulled back, or a transfer undone after it was seen.
+CREATE VIEW v_large_reversal AS
+SELECT a.account_id,
+       a.txn_id        AS first_id,
+       a.amount,
+       a.txn_time      AS first_time,
+       b.txn_id        AS reversal_id,
+       b.txn_time      AS reversal_time,
+       ROUND((julianday(b.txn_time) - julianday(a.txn_time)) * 24, 1) AS hours_between
+FROM transactions a
+JOIN transactions b
+  ON b.account_id = a.account_id
+ AND b.amount = -a.amount
+ AND b.txn_time > a.txn_time
+ AND julianday(b.txn_time) - julianday(a.txn_time) <= 1
+WHERE ABS(a.amount) >= 5000
+ORDER BY a.account_id, a.txn_time;
