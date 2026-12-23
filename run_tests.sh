@@ -136,6 +136,19 @@ else
 fi
 
 got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || first_id || '|' || amount || '|' || reversal_id || '|' || hours_between FROM v_large_reversal;")
+want=$(printf '910|26|8000.0|27|6.0')
+if [ "$got" = "$want" ]; then
+  echo "large reversal ok: $got"
+else
+  echo "large reversal FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
   "SELECT account_id || '|' || txn_day || '|' || quiet_days || '|' || postings || '|' || net FROM v_dormant_then_split;")
 want=$(printf '909|2026-11-25|177|3|600.0')
 if [ "$got" = "$want" ]; then
