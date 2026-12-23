@@ -42,3 +42,10 @@ INSERT INTO transactions VALUES
  (23, 909, '2026-11-25 10:00:00',  100.0, 'POS',    'R9502'),
  (24, 909, '2026-11-25 11:00:00',  200.0, 'POS',    'R9503'),
  (25, 909, '2026-11-25 15:00:00',  300.0, 'ONLINE', 'R9504');
+-- A large credit pulled back the same day, and a small one that is not large
+-- enough to be this check's business.
+INSERT INTO transactions VALUES
+ (26, 910, '2026-11-26 09:00:00',  8000.0, 'ONLINE', 'R9601'),
+ (27, 910, '2026-11-26 15:00:00', -8000.0, 'ONLINE', 'R9602'),
+ (28, 911, '2026-11-26 09:00:00',   900.0, 'POS',    'R9603'),
+ (29, 911, '2026-11-26 15:00:00',  -900.0, 'POS',    'R9604');
