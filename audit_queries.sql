@@ -454,3 +454,19 @@ JOIN transactions b
  AND julianday(b.txn_time) - julianday(a.txn_time) <= 1
 WHERE ABS(a.amount) >= 5000
 ORDER BY a.account_id, a.txn_time;
+
+-- 27. 5,000 or more moving online or by card at the weekend. The weekend cash
+-- view watches the counter and the ATM, where a branch being shut makes a
+-- weekend posting odd; this watches the channels that never close, where a
+-- weekend figure that size is worth a look on its own.
+CREATE VIEW v_weekend_online_large AS
+SELECT txn_id,
+       account_id,
+       txn_time,
+       amount,
+       channel
+FROM transactions
+WHERE channel IN ('ONLINE', 'POS')
+  AND ABS(amount) >= 5000
+  AND CAST(strftime('%w', txn_time) AS INTEGER) IN (0, 6)
+ORDER BY account_id, txn_time;
