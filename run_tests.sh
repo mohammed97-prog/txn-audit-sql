@@ -136,6 +136,19 @@ else
 fi
 
 got=$(sqlite3 tests/test.db \
+  "SELECT txn_id || '|' || account_id || '|' || amount FROM v_weekend_online_large;")
+want=$(printf '30|912|6000.0')
+if [ "$got" = "$want" ]; then
+  echo "weekend online large ok: $got"
+else
+  echo "weekend online large FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
   "SELECT account_id || '|' || first_id || '|' || amount || '|' || reversal_id || '|' || hours_between FROM v_large_reversal;")
 want=$(printf '910|26|8000.0|27|6.0')
 if [ "$got" = "$want" ]; then
