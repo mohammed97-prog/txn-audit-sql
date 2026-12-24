@@ -49,3 +49,7 @@ INSERT INTO transactions VALUES
  (27, 910, '2026-11-26 15:00:00', -8000.0, 'ONLINE', 'R9602'),
  (28, 911, '2026-11-26 09:00:00',   900.0, 'POS',    'R9603'),
  (29, 911, '2026-11-26 15:00:00',  -900.0, 'POS',    'R9604');
+-- A large online posting on a Saturday, and the same size on a weekday.
+INSERT INTO transactions VALUES
+ (30, 912, '2026-11-28 10:00:00', 6000.0, 'ONLINE', 'R9701'),
+ (31, 912, '2026-11-26 10:00:00', 6000.0, 'ONLINE', 'R9702');
