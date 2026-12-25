@@ -53,3 +53,9 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (30, 912, '2026-11-28 10:00:00', 6000.0, 'ONLINE', 'R9701'),
  (31, 912, '2026-11-26 10:00:00', 6000.0, 'ONLINE', 'R9702');
+
+-- One reference used twice on one account, days apart and for different
+-- amounts, which is the same slip posted twice rather than a pair of payments.
+INSERT INTO transactions VALUES
+ (32, 913, '2026-11-27 09:00:00', 700.0, 'BRANCH', 'R9801'),
+ (33, 913, '2026-11-29 09:00:00', 250.0, 'BRANCH', 'R9801');
