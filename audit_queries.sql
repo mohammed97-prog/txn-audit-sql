@@ -470,3 +470,21 @@ WHERE channel IN ('ONLINE', 'POS')
   AND ABS(amount) >= 5000
   AND CAST(strftime('%w', txn_time) AS INTEGER) IN (0, 6)
 ORDER BY account_id, txn_time;
+
+-- 28. One reference used more than once on the same account. The duplicate
+-- view needs the amount, the channel and five minutes to agree; a document
+-- posted twice a day apart keeps its reference and nothing else, and the
+-- reference is the one thing that says it is the same piece of paper.
+CREATE VIEW v_reference_reused_same_account AS
+SELECT account_id,
+       reference,
+       COUNT(*)             AS postings,
+       GROUP_CONCAT(txn_id) AS txn_ids,
+       MIN(txn_time)        AS first_time,
+       MAX(txn_time)        AS last_time,
+       SUM(amount)          AS net
+FROM transactions
+WHERE reference IS NOT NULL
+GROUP BY account_id, reference
+HAVING COUNT(*) > 1
+ORDER BY account_id, reference;
