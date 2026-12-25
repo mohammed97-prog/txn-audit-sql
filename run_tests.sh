@@ -136,6 +136,19 @@ else
 fi
 
 got=$(sqlite3 tests/test.db \
+  "SELECT reference || '|' || postings || '|' || net FROM v_reference_reused_same_account WHERE account_id = 913;")
+want=$(printf 'R9801|2|950.0')
+if [ "$got" = "$want" ]; then
+  echo "reference reused ok: $got"
+else
+  echo "reference reused FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
   "SELECT txn_id || '|' || account_id || '|' || amount FROM v_weekend_online_large;")
 want=$(printf '30|912|6000.0')
 if [ "$got" = "$want" ]; then
