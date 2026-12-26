@@ -136,6 +136,19 @@ else
 fi
 
 got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_minute || '|' || channels || '|' || postings FROM v_multiple_channels_same_minute;")
+want=$(printf '914|2026-11-30 12:00|2|2')
+if [ "$got" = "$want" ]; then
+  echo "multiple channels ok: $got"
+else
+  echo "multiple channels FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
   "SELECT reference || '|' || postings || '|' || net FROM v_reference_reused_same_account WHERE account_id = 913;")
 want=$(printf 'R9801|2|950.0')
 if [ "$got" = "$want" ]; then
