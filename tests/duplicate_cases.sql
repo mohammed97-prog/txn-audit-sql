@@ -59,3 +59,8 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (32, 913, '2026-11-27 09:00:00', 700.0, 'BRANCH', 'R9801'),
  (33, 913, '2026-11-29 09:00:00', 250.0, 'BRANCH', 'R9801');
+
+-- One account through the ATM and the online bank inside the same minute.
+INSERT INTO transactions VALUES
+ (34, 914, '2026-11-30 12:00:10', 500.0, 'ATM',    'R9901'),
+ (35, 914, '2026-11-30 12:00:40', 750.0, 'ONLINE', 'R9902');
