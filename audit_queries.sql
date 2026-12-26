@@ -488,3 +488,18 @@ WHERE reference IS NOT NULL
 GROUP BY account_id, reference
 HAVING COUNT(*) > 1
 ORDER BY account_id, reference;
+
+-- 29. One account moving money through two or more channels inside the same
+-- minute: a card, an ATM and the online bank at once is a person, not a
+-- customer, and it is the shape a cloned card takes.
+CREATE VIEW v_multiple_channels_same_minute AS
+SELECT account_id,
+       substr(txn_time, 1, 16)   AS txn_minute,
+       COUNT(DISTINCT channel)   AS channels,
+       COUNT(*)                  AS postings,
+       GROUP_CONCAT(channel)     AS channel_list,
+       GROUP_CONCAT(txn_id)      AS txn_ids
+FROM transactions
+GROUP BY account_id, substr(txn_time, 1, 16)
+HAVING COUNT(DISTINCT channel) >= 2
+ORDER BY account_id, txn_minute;
