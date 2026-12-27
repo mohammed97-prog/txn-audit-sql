@@ -64,3 +64,9 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (34, 914, '2026-11-30 12:00:10', 500.0, 'ATM',    'R9901'),
  (35, 914, '2026-11-30 12:00:40', 750.0, 'ONLINE', 'R9902');
+
+-- Three ATM withdrawals under 1000 on the same day for one account.
+INSERT INTO transactions VALUES
+ (36, 915, '2026-12-01 09:10:00', 900.0, 'ATM', 'R9911'),
+ (37, 915, '2026-12-01 11:40:00', 910.0, 'ATM', 'R9912'),
+ (38, 915, '2026-12-01 16:05:00', 920.0, 'ATM', 'R9913');
