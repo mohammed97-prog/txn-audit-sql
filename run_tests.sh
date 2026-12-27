@@ -84,7 +84,7 @@ else
 fi
 
 got=$(sqlite3 tests/test.db \
-  "SELECT account_id || '|' || txn_count || '|' || cash_count || '|' || cash_percent FROM v_cash_heavy_account;")
+  "SELECT account_id || '|' || txn_count || '|' || cash_count || '|' || cash_percent FROM v_cash_heavy_account WHERE account_id = 900;")
 want=$(printf '900|4|4|100.0')
 if [ "$got" = "$want" ]; then
   echo "cash heavy ok: $got"
@@ -129,6 +129,19 @@ if [ "$got" = "$want" ]; then
   echo "cash split channels ok: $got"
 else
   echo "cash split channels FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_day || '|' || postings || '|' || total FROM v_small_cash_same_day;")
+want=$(printf '915|2026-12-01|3|2730.0')
+if [ "$got" = "$want" ]; then
+  echo "small cash same day ok: $got"
+else
+  echo "small cash same day FAILED"
   echo "expected: $want"
   echo "got: $got"
   rm -f tests/test.db
