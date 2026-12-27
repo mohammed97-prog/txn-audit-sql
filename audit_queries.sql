@@ -503,3 +503,19 @@ FROM transactions
 GROUP BY account_id, substr(txn_time, 1, 16)
 HAVING COUNT(DISTINCT channel) >= 2
 ORDER BY account_id, txn_minute;
+
+-- 30. Cash taken out in small pieces on one day, three or more times: a
+-- withdrawal kept under the reporting line is how cash is moved without the
+-- paper that a single large one would raise.
+CREATE VIEW v_small_cash_same_day AS
+SELECT account_id,
+       substr(txn_time, 1, 10) AS txn_day,
+       COUNT(*)                AS postings,
+       ROUND(SUM(amount), 2)   AS total,
+       GROUP_CONCAT(txn_id)    AS txn_ids
+FROM transactions
+WHERE channel = 'ATM'
+  AND amount < 1000
+GROUP BY account_id, substr(txn_time, 1, 10)
+HAVING COUNT(*) >= 3
+ORDER BY account_id, txn_day;
