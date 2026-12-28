@@ -519,3 +519,13 @@ WHERE channel = 'ATM'
 GROUP BY account_id, substr(txn_time, 1, 10)
 HAVING COUNT(*) >= 3
 ORDER BY account_id, txn_day;
+
+-- 31. A large round amount: a posting of 5,000 or more that is an exact
+-- multiple of 1,000. Real trade is rarely that tidy, and a tidy figure moving
+-- is the first thing a reviewer looks at.
+CREATE VIEW v_large_round_amount AS
+SELECT txn_id, account_id, txn_time, amount, channel, reference
+FROM transactions
+WHERE amount >= 5000
+  AND amount = CAST(amount / 1000 AS INTEGER) * 1000
+ORDER BY amount DESC, txn_id;
