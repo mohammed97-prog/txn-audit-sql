@@ -239,4 +239,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT txn_id || '|' || account_id || '|' || amount FROM v_large_round_amount WHERE account_id = 916;")
+want=$(printf '39|916|7000.0')
+if [ "$got" = "$want" ]; then
+  echo "large round amount ok: $got"
+else
+  echo "large round amount FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
