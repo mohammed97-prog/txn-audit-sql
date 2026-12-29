@@ -214,7 +214,7 @@ else
 fi
 
 got=$(sqlite3 tests/test.db \
-  "SELECT account_id || '|' || txn_day || '|' || amount || '|' || postings || '|' || references_used FROM v_same_day_same_amount;")
+  "SELECT account_id || '|' || txn_day || '|' || amount || '|' || postings || '|' || references_used FROM v_same_day_same_amount WHERE account_id = 906;")
 want=$(printf '906|2026-11-22|3000.0|2|2')
 if [ "$got" = "$want" ]; then
   echo "same day same amount ok: $got"
@@ -246,6 +246,19 @@ if [ "$got" = "$want" ]; then
   echo "large round amount ok: $got"
 else
   echo "large round amount FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
+got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || txn_day || '|' || amount || '|' || first_channel || '|' || second_channel FROM v_two_channels_same_amount_same_day WHERE account_id = 917;")
+want=$(printf '917|2026-12-03|1250.0|CARD|ONLINE')
+if [ "$got" = "$want" ]; then
+  echo "two channels same amount ok: $got"
+else
+  echo "two channels same amount FAILED"
   echo "expected: $want"
   echo "got: $got"
   rm -f tests/test.db
