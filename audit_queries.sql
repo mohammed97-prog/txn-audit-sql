@@ -529,3 +529,22 @@ FROM transactions
 WHERE amount >= 5000
   AND amount = CAST(amount / 1000 AS INTEGER) * 1000
 ORDER BY amount DESC, txn_id;
+
+-- 32. The same amount through two different channels on one day for one
+-- account: a card and a transfer of the same figure is either a coincidence
+-- or one payment made twice, and it is worth a look either way.
+CREATE VIEW v_two_channels_same_amount_same_day AS
+SELECT a.account_id,
+       substr(a.txn_time, 1, 10) AS txn_day,
+       a.amount,
+       a.channel                  AS first_channel,
+       b.channel                  AS second_channel,
+       a.txn_id                   AS first_txn,
+       b.txn_id                   AS second_txn
+FROM transactions a
+JOIN transactions b
+  ON a.account_id = b.account_id
+ AND substr(a.txn_time, 1, 10) = substr(b.txn_time, 1, 10)
+ AND a.amount = b.amount
+ AND a.channel < b.channel
+ORDER BY a.account_id, txn_day, a.amount;
