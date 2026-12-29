@@ -75,3 +75,8 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (39, 916, '2026-12-02 10:00:00', 7000.0, 'ONLINE', 'R9921'),
  (40, 916, '2026-12-02 15:00:00', 7250.0, 'ONLINE', 'R9922');
+
+-- The same 1,250 through the card and the online bank on one day.
+INSERT INTO transactions VALUES
+ (41, 917, '2026-12-03 09:30:00', 1250.0, 'CARD',   'R9931'),
+ (42, 917, '2026-12-03 14:20:00', 1250.0, 'ONLINE', 'R9932');
