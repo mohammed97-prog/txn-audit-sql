@@ -265,4 +265,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT reference || '|' || accounts || '|' || postings FROM v_reference_across_accounts WHERE reference = 'R9941';")
+want=$(printf 'R9941|2|2')
+if [ "$got" = "$want" ]; then
+  echo "reference across accounts ok: $got"
+else
+  echo "reference across accounts FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
