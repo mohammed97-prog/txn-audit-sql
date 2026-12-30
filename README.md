@@ -26,6 +26,7 @@ SQL views that flag unusual bank transactions for manual review.
 | `v_branch_night_cash` | a branch transaction outside branch hours, between 22:00 and 05:59, which is either the wrong channel keyed on the row or something to explain. ATM and online rows are left out |
 | `v_daily_net_swing` | an account-day that moved 5,000 or more and at least three times the account's average daily movement, counted over the days the account was used, with the day's net and that average |
 | `v_cash_split_channels` | the same amount through an ATM and over the counter on the same day for one account, which is either a customer working around a limit or a posting keyed twice |
+| `v_reference_across_accounts` | one reference used on two different accounts. A reference belongs to the account it was raised for, so the same one elsewhere is a misposting or a copy |
 | `v_two_channels_same_amount_same_day` | the same amount through two different channels on one day for one account, either a coincidence or one payment made twice |
 | `v_large_round_amount` | a posting of 5,000 or more that is an exact multiple of 1,000. Real trade is rarely that tidy, and a tidy figure moving is where a reviewer looks first |
 | `v_small_cash_same_day` | three or more ATM withdrawals under 1000 on one day for one account, with the count and the total. Cash kept under the reporting line is how money moves without the paper a single large withdrawal would raise |
