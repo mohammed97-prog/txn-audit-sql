@@ -80,3 +80,8 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (41, 917, '2026-12-03 09:30:00', 1250.0, 'CARD',   'R9931'),
  (42, 917, '2026-12-03 14:20:00', 1250.0, 'ONLINE', 'R9932');
+
+-- The same reference raised on two accounts.
+INSERT INTO transactions VALUES
+ (43, 918, '2026-12-04 10:00:00', 400.0, 'BRANCH', 'R9941'),
+ (44, 919, '2026-12-04 11:00:00', 650.0, 'BRANCH', 'R9941');
