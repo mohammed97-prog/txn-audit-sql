@@ -548,3 +548,17 @@ JOIN transactions b
  AND a.amount = b.amount
  AND a.channel < b.channel
 ORDER BY a.account_id, txn_day, a.amount;
+
+-- 33. One reference used on two different accounts: a reference belongs to the
+-- account it was raised for, so the same one elsewhere is a misposting or a
+-- reference copied on purpose.
+CREATE VIEW v_reference_across_accounts AS
+SELECT reference,
+       COUNT(DISTINCT account_id) AS accounts,
+       GROUP_CONCAT(DISTINCT account_id) AS account_list,
+       COUNT(*)                   AS postings
+FROM transactions
+WHERE reference IS NOT NULL AND reference <> ''
+GROUP BY reference
+HAVING COUNT(DISTINCT account_id) >= 2
+ORDER BY reference;
