@@ -278,4 +278,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT txn_id || '|' || account_id || '|' || amount FROM v_after_hours_branch WHERE account_id = 920;")
+want=$(printf '45|920|800.0')
+if [ "$got" = "$want" ]; then
+  echo "after hours branch ok: $got"
+else
+  echo "after hours branch FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
