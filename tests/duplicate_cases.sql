@@ -85,3 +85,7 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (43, 918, '2026-12-04 10:00:00', 400.0, 'BRANCH', 'R9941'),
  (44, 919, '2026-12-04 11:00:00', 650.0, 'BRANCH', 'R9941');
+
+-- A branch posting at 19:40, after the counter closes.
+INSERT INTO transactions VALUES
+ (45, 920, '2026-12-05 19:40:00', 800.0, 'BRANCH', 'R9951');
