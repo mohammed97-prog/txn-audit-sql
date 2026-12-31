@@ -562,3 +562,15 @@ WHERE reference IS NOT NULL AND reference <> ''
 GROUP BY reference
 HAVING COUNT(DISTINCT account_id) >= 2
 ORDER BY reference;
+
+-- 34. A branch posting outside the hours a branch is open: either a back office
+-- entry made late, or a posting that did not happen at the counter it claims.
+CREATE VIEW v_after_hours_branch AS
+SELECT txn_id, account_id, txn_time, amount, channel, reference
+FROM transactions
+WHERE channel = 'BRANCH'
+  AND (
+    CAST(substr(txn_time, 12, 2) AS INTEGER) >= 17
+    OR CAST(substr(txn_time, 12, 2) AS INTEGER) < 9
+  )
+ORDER BY txn_time, txn_id;
