@@ -291,4 +291,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || amount || '|' || first_txn || '|' || second_txn FROM v_duplicate_within_minutes WHERE account_id = 921;")
+want=$(printf '921|300.0|46|47')
+if [ "$got" = "$want" ]; then
+  echo "duplicate within minutes ok: $got"
+else
+  echo "duplicate within minutes FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
