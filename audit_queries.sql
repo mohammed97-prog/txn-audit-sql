@@ -574,3 +574,20 @@ WHERE channel = 'BRANCH'
     OR CAST(substr(txn_time, 12, 2) AS INTEGER) < 9
   )
 ORDER BY txn_time, txn_id;
+
+-- 35. The same amount twice on one account within five minutes: a double post
+-- from a retried request, or a payment made twice at the counter.
+CREATE VIEW v_duplicate_within_minutes AS
+SELECT a.account_id,
+       a.amount,
+       a.txn_time                 AS first_time,
+       b.txn_time                 AS second_time,
+       a.txn_id                   AS first_txn,
+       b.txn_id                   AS second_txn
+FROM transactions a
+JOIN transactions b
+  ON a.account_id = b.account_id
+ AND a.amount = b.amount
+ AND a.txn_id < b.txn_id
+ AND (julianday(b.txn_time) - julianday(a.txn_time)) * 24 * 60 <= 5
+ORDER BY a.account_id, a.txn_time;
