@@ -89,3 +89,8 @@ INSERT INTO transactions VALUES
 -- A branch posting at 19:40, after the counter closes.
 INSERT INTO transactions VALUES
  (45, 920, '2026-12-05 19:40:00', 800.0, 'BRANCH', 'R9951');
+
+-- The same 300 twice on one account, two minutes apart.
+INSERT INTO transactions VALUES
+ (46, 921, '2026-12-06 10:00:00', 300.0, 'ONLINE', 'R9961'),
+ (47, 921, '2026-12-06 10:02:00', 300.0, 'ONLINE', 'R9962');
