@@ -304,4 +304,17 @@ else
   exit 1
 fi
 
+got=$(sqlite3 tests/test.db \
+  "SELECT account_id || '|' || days_quiet || '|' || postings_after FROM v_dormant_then_back WHERE account_id = 922;")
+want=$(printf '922|66|2')
+if [ "$got" = "$want" ]; then
+  echo "dormant then back ok: $got"
+else
+  echo "dormant then back FAILED"
+  echo "expected: $want"
+  echo "got: $got"
+  rm -f tests/test.db
+  exit 1
+fi
+
 rm -f tests/test.db
