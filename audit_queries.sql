@@ -591,3 +591,23 @@ JOIN transactions b
  AND a.txn_id < b.txn_id
  AND (julianday(b.txn_time) - julianday(a.txn_time)) * 24 * 60 <= 5
 ORDER BY a.account_id, a.txn_time;
+
+-- 36. An account quiet for a month and then moving again: a dormant account
+-- coming back to life is either the customer returning or someone who found it.
+CREATE VIEW v_dormant_then_back AS
+SELECT t.account_id,
+       MAX(prev.last_seen)            AS last_seen_before,
+       MIN(t.txn_time)                AS first_posting_after,
+       CAST(julianday(MIN(t.txn_time)) - julianday(MAX(prev.last_seen)) AS INTEGER)
+                                      AS days_quiet,
+       COUNT(*)                       AS postings_after
+FROM transactions t
+JOIN (
+  SELECT a.account_id, a.txn_time AS last_seen
+  FROM transactions a
+) prev
+  ON prev.account_id = t.account_id
+ AND prev.last_seen < t.txn_time
+WHERE julianday(t.txn_time) - julianday(prev.last_seen) > 30
+GROUP BY t.account_id
+ORDER BY days_quiet DESC;
