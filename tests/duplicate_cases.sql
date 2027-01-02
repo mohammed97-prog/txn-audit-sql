@@ -94,3 +94,9 @@ INSERT INTO transactions VALUES
 INSERT INTO transactions VALUES
  (46, 921, '2026-12-06 10:00:00', 300.0, 'ONLINE', 'R9961'),
  (47, 921, '2026-12-06 10:02:00', 300.0, 'ONLINE', 'R9962');
+
+-- An account quiet for two months, then three postings in one week.
+INSERT INTO transactions VALUES
+ (48, 922, '2026-09-10 10:00:00', 200.0, 'BRANCH', 'R9971'),
+ (49, 922, '2026-11-15 10:00:00', 150.0, 'BRANCH', 'R9972'),
+ (50, 922, '2026-11-16 10:00:00', 250.0, 'BRANCH', 'R9973');
